@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junior Tesla - Voice E-Rickshaw</title>
+<style>
+*{box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:15px;margin:0}
+h1{font-size:30px;color:#FFD700;margin:10px 0}
+#arrow{font-size:90px;margin:5px}
+#msg{font-size:26px;font-weight:bold;background:#222;padding:20px;border-radius:15px;min-height:110px;line-height:1.4}
+.box{background:#111;padding:14px;border-radius:15px;margin-top:12px;font-size:20px}
+button{width:92%;padding:18px;font-size:24px;font-weight:bold;border-radius:15px;border:none;margin:7px 0;cursor:pointer}
+.green{background:#00e676;color:#000}
+.yellow{background:#FFD700;color:#000}
+.red{background:#ff1744;color:#fff}
+#qr{display:none;background:#fff;color:#000;padding:15px;border-radius:15px;margin-top:12px;font-size:22px;font-weight:bold}
+.small{font-size:16px;color:#aaa;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>🚀 JUNIOR TESLA</h1>
+<div id="arrow">🛺</div>
+<div id="msg">Haan bhaiya, kahan chalna hai?</div>
+<div class="box">📍 <span id="dest">--</span> | 🛣️ <span id="km">--</span> | 💰 ₹<span id="fare">--</span></div>
+<div id="qr">📷 QR CODE<br>PhonePe se Pay Karo<br><span style="font-size:16px">Scan karke 40 Rupya Pay karein</span></div>
+<button class="green" onclick="startListen()">🎤 START - BOLO</button>
+<button class="yellow" onclick="speakAgain()">🔁 REPEAT</button>
+<button class="red" onclick="endRide()">🛑 RIDE KHATAM</button>
+<div class="small">Hindi / Bhojpuri Voice Assistant for E-Rickshaw</div>
+
+<script>
+let lastMsg = "Haan bhaiya, kahan chalna hai?";
+let total = 450;
+let places = {
+  "station": {name:"Station", km:"3 KM", fare:40, nav:"Seedha jao, 2nd cut pe Left lo"},
+  "istation": {name:"Station", km:"3 KM", fare:40, nav:"Seedha jao, 2nd cut pe Left lo"},
+  "ishatation": {name:"Station", km:"3 KM", fare:40, nav:"Seedha jao, 2nd cut pe Left lo"},
+  "satation": {name:"Station", km:"3 KM", fare:40, nav:"Seedha jao, 2nd cut pe Left lo"},
+  "hospital": {name:"Hospital", km:"2 KM", fare:30, nav:"Seedha jao, aage se Right lo"},
+  "hospetal": {name:"Hospital", km:"2 KM", fare:30, nav:"Seedha jao, aage se Right lo"},
+  "market": {name:"Market", km:"1.5 KM", fare:25, nav:"Seedha jao, pehle cut pe Right lo"},
+  "school": {name:"School", km:"4 KM", fare:50, nav:"Seedha jao, 3rd cut pe Left lo"},
+  "bus stand": {name:"Bus Stand", km:"2.5 KM", fare:35, nav:"Seedha jao, gol chowk se Left lo"}
+};
+function speak(text){
+  lastMsg = text;
+  document.getElementById("msg").innerText = text;
+  if('speechSynthesis' in window){
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = 'hi-IN'; u.rate = 0.9; u.volume = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+}
+function speakAgain(){ speak(lastMsg); }
+function startListen(){
+  if(!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)){
+    speak("Is browser me voice nahi chalega, Chrome me kholiye");
+    return;
+  }
+  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = new Rec();
+  rec.lang = 'hi-IN';
+  speak("Haan bhaiya, kahan chalna hai?");
+  rec.onresult = function(e){
+    let said = e.results[0][0].transcript.toLowerCase();
+    handle(said);
+  };
+  rec.onerror = function(){ speak("Shor zyada hai, dobara boliye"); };
+  rec.start();
+}
+function handle(said){
+  if(said.includes("khatam") || said.includes("khatm")){
+    endRide(); return;
+  }
+  if(said.includes("haan") && document.getElementById("qr").style.display=="block"){
+    speak("QR scan kar dijiye, payment ho gaya. Shabash!");
+    return;
+  }
+  let found = null;
+  for(let k in places){ if(said.includes(k)){ found = places[k]; break; } }
+  if(!found){ speak("Samajh nahi aaya, dobara boliye, kahan jana hai?"); return; }
+  document.getElementById("dest").innerText = found.name;
+  document.getElementById("km").innerText = found.km;
+  document.getElementById("fare").innerText = found.fare;
+  document.getElementById("arrow").innerText = "⬆️";
+  speak("Aap " + found.name + " bol rahe hai na? Haan boliye to chaliye. " + found.name + " " + found.km + " hai, " + found.fare + " rupya banta hai. " + found.nav);
+  setTimeout(function(){
+    document.getElementById("qr").style.display="block";
+    speak("Pahunch gaye. Aapka kiraya " + found.fare + " rupya hai. PhonePe se pay karna hai? Haan boliye.");
+  }, 8000);
+}
+function endRide(){
+  document.getElementById("qr").style.display="none";
+  document.getElementById("arrow").innerText = "🛺";
+  speak("Shabash! Aaj ki kamai " + total + " rupya ho gayi.");
+}
+</script>
+</body>
+</html>
